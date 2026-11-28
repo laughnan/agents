@@ -73,6 +73,8 @@ Choose the review entry point deliberately:
 
 - [`lean-pr-review`](../skills/lean-pr-review/SKILL.md) is the current-session PR
   walkthrough or full review workflow; it establishes the diff and checks.
+- [`merge-risk`](../skills/merge-risk/SKILL.md) is a quick low, medium, or high
+  triage of one PR, to pick which PRs need a full review.
 - [`autoreview`](../skills/autoreview/SKILL.md) obtains an independent review from
   the other provider.
 - `reviewer` is an explicitly requested, read-only worker for an already-prepared
