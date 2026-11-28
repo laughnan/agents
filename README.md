@@ -93,6 +93,7 @@ Not sure which to use? `/which`.
 - [`sharpen`](skills/sharpen/SKILL.md): rewrite a task to ask for the deeper version
 - [`grill`](skills/grill/SKILL.md): stress-test a plan until it's concrete
 - [`to-spec`](skills/to-spec/SKILL.md) / [`to-tickets`](skills/to-tickets/SKILL.md): conversation to spec to tickets
+- [`merge-risk`](skills/merge-risk/SKILL.md): low/medium/high merge risk for a PR, with the gaps behind each verdict
 - [`lean-pr-review`](skills/lean-pr-review/SKILL.md): concern-by-concern PR walkthrough, evidence-backed verdict, optional local HTML report
 - [`autoreview`](skills/autoreview/SKILL.md): cross-provider review (Claude ⇄ Codex)
 - [`land-pr`](skills/land-pr/SKILL.md): rebase, gate, merge, verify MERGED

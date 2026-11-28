@@ -11,6 +11,8 @@ adapted SKILL.md names its upstream in `metadata.source`.
   https://github.com/openclaw/agent-skills
 - avoid-ai-writing, Copyright (c) 2026 Conor Bronsdon
   https://github.com/conorbronsdon/avoid-ai-writing
+- common-skills, Copyright (c) 2026 Denver Technologies, Inc.
+  https://github.com/warpdotdev/common-skills
 
 Each is distributed under the MIT License:
 
