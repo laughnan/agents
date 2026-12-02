@@ -47,13 +47,15 @@ nothing fits, say so; don't stretch a skill to cover it.
 **Reviewing and shipping**
 - `merge-risk`: quick low/medium/high risk rating for a PR, with the gaps behind it; use it to pick which PRs need a closer look.
 - `lean-pr-review`: walk a PR by concern, separate design advice from bugs, and give a verdict at the reviewed head.
+- `deep-code-review`: lean review, then run the inputs the tests never tried, then the other model on those same cases.
 - `autoreview`: independent review by the other provider (Claude to Codex or back).
 - `review-loop`: autoreview before pushing, then Cursor's PR review: fix, reply on and resolve every thread, for up to two rounds.
 - `land-pr`: rebase, full check gate, merge, verify MERGED.
 
 The `reviewer` agent is not a slash-command workflow: explicitly request it only
 for a read-only assessment of supplied requirements, exact revisions, and a raw
-patch. Use `lean-pr-review` for the PR walkthrough and `autoreview` for the other
+patch. Use `lean-pr-review` for the PR walkthrough, `deep-code-review` when that
+walkthrough has to try to break the change, and `autoreview` for the other
 provider's independent review. See [role handoffs](../../docs/agents.md#reviewer).
 
 **Improving the setup**
@@ -72,6 +74,7 @@ provider's independent review. See [role handoffs](../../docs/agents.md#reviewer
 | Fuzzy idea to shipped feature | `grill` → `to-spec` → `to-tickets` → `tdd` per ticket → `review-loop` → `land-pr` |
 | Bug report | `diagnose` → `review-loop` → `land-pr` |
 | "Walk me through this PR" | `lean-pr-review`; add `autoreview` when you want an independent second opinion |
+| "Try to break this" / earlier reviews came back clean | `deep-code-review` |
 | A pile of PRs, which need me? | `merge-risk` on each, then `lean-pr-review` on the high ones |
 | "Is this small change safe?" | `blast-radius`, then `autoreview` for a second opinion |
 | Changing unfamiliar code | `how` → `why` → then build |

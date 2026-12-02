@@ -73,6 +73,8 @@ Choose the review entry point deliberately:
 
 - [`lean-pr-review`](../skills/lean-pr-review/SKILL.md) is the current-session PR
   walkthrough or full review workflow; it establishes the diff and checks.
+- [`deep-code-review`](../skills/deep-code-review/SKILL.md) runs the inputs the
+  tests never tried, then asks the other provider about those cases.
 - [`merge-risk`](../skills/merge-risk/SKILL.md) is a quick low, medium, or high
   triage of one PR, to pick which PRs need a full review.
 - [`autoreview`](../skills/autoreview/SKILL.md) obtains an independent review from
