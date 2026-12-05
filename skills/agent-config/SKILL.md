@@ -59,6 +59,10 @@ tell the user to commit and push `~/agents` so other laptops get it with
 
 ## When doctor reports drift
 
+Hooks that Orca and Rex install themselves are not drift: install carries them over
+from the live `~/.claude/settings.json` (see `APP_HOOK_PATTERN` in `scripts/lib.sh`), and
+install leaves `~/.codex/hooks.json` alone.
+
 Something wrote to a generated file directly (Claude Code's `/config`, another tool's
 installer, a manual edit). Read the diff doctor prints, decide with the user whether
 the change is wanted, fold wanted keys into the right source file from the table

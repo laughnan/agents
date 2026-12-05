@@ -172,6 +172,38 @@ grep '^note ' "$LOG" | grep -F "$DEST/foreign.md" >/dev/null \
   || fail 'unrelated broken external link was not noted'
 pass 'stale owned links fail doctor and are pruned; unrelated broken links survive with a note'
 
+fixture app-hooks
+LIVE="$TEST_HOME/.claude/settings.json"
+ORCA_CMD='"${HOME-}/.orca/agent-hooks/claude-hook.sh"'
+REX_CMD="/bin/sh -c 'rex __internal session-start --agent claude'"
+mkdir -p "$TEST_HOME/.claude"
+jq -n --arg orca "$ORCA_CMD" --arg rex "$REX_CMD" '{theme: "dark", hooks: {
+  Stop: [{hooks: [{type: "command", command: $orca, timeout: 10}]}],
+  SessionStart: [{hooks: [{type: "command", command: $rex}, {type: "command", command: "echo stray"}]}]}}' >"$LIVE"
+printf '{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"%s"}]}]}}\n' '~/.orca/agent-hooks/codex-hook.sh' \
+  >"$TEST_HOME/.codex/hooks.json"
+cp "$TEST_HOME/.codex/hooks.json" "$ROOT/codex-hooks-before"
+expect_success 'app-hooks install' run_script install
+jq -e --arg orca "$ORCA_CMD" --arg rex "$REX_CMD" '
+  ([.hooks.Stop[].hooks[] | select(.command == $orca and .timeout == 10)] | length == 1)
+  and ([.hooks.SessionStart[].hooks[] | select(.command == $rex)] | length == 1)
+  and ([.. | .command? // empty | select(. == "echo stray")] | length == 0)
+  and ([.hooks.PreToolUse[].hooks[].command | select(test("guard-generated-config"))] | length == 1)
+  and (.theme != "dark")' "$LIVE" >/dev/null \
+  || fail 'install should keep Orca and Rex hooks, drop other live edits, and keep shared hooks'
+cmp -s "$ROOT/codex-hooks-before" "$TEST_HOME/.codex/hooks.json" || fail 'install changed Codex hooks.json'
+expect_success 'app-hooks doctor' run_script doctor
+snapshot >"$ROOT/before"
+expect_success 'app-hooks repeat install' run_script install
+assert_unchanged 'app-hooks repeat install'
+# Orca rewrites the file in its own key order; that alone is not drift.
+jq '{hooks} + del(.hooks)' "$LIVE" >"$ROOT/reordered" && mv "$ROOT/reordered" "$LIVE"
+expect_success 'reordered app-hooks doctor' run_script doctor
+# Any other live hook is still drift.
+jq '.hooks.Stop += [{hooks: [{type: "command", command: "echo stray"}]}]' "$LIVE" >"$ROOT/strayed" && mv "$ROOT/strayed" "$LIVE"
+expect_failure 'stray-hook doctor' run_script doctor
+pass 'app-installed Orca and Rex hooks survive install and doctor; other live hook edits are still drift'
+
 fixture conflicts
 mkdir -p "$DEST"
 cp "$FIXTURE/agents/researcher.md" "$DEST/researcher.md"

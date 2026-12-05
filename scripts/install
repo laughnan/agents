@@ -134,14 +134,6 @@ if [[ -d "$HOME/.codex" ]]; then
     say "ok      $CODEX_AGENTS_MD"
   fi
 
-  if [[ -f "$CODEX_HOOKS" ]] && grep -qi orca "$CODEX_HOOKS"; then
-    if codex_hooks=$(render_json_object strip_orca_codex_hooks); then
-      write_generated "$CODEX_HOOKS" "$codex_hooks"
-      did "removed Orca hooks from $CODEX_HOOKS"
-    else
-      warn "$CODEX_HOOKS is not valid JSON; left untouched"
-    fi
-  fi
 fi
 
 
