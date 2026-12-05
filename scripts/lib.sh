@@ -8,7 +8,6 @@ CLAUDE_AGENTS="$HOME/.claude/agents"
 CLAUDE_SETTINGS="$HOME/.claude/settings.json"
 CLAUDE_MD="$HOME/.claude/CLAUDE.md"
 CODEX_AGENTS_MD="$HOME/.codex/AGENTS.md"
-CODEX_HOOKS="$HOME/.codex/hooks.json"
 
 SHARED_SETTINGS="$REPO/config/claude/settings.json"
 LOCAL_SETTINGS="$REPO/local/claude.settings.json"
@@ -30,13 +29,29 @@ owned_agent_target() {
   [[ "$name" =~ ^[a-z0-9][a-z0-9-]*\.md$ ]]
 }
 
-# Shared settings deep-merged with local ones: objects merge, arrays
-# concatenate without duplicates, local scalars win. __AGENTS_HOME__ becomes
-# the shell-quoted repo path so hook commands survive spaces in the path.
+# Hooks that apps install themselves (Orca, Rex). Each app writes and updates
+# them on every laptop, so the repo neither stores nor strips them: install
+# carries them over from the live file.
+APP_HOOK_PATTERN='orca|rex __internal'
+
+# App-installed hook entries in the live Claude settings, as {"hooks": {...}}, or {}.
+live_app_hooks() {
+  jq -c --arg p "$APP_HOOK_PATTERN" '(.hooks // {})
+    | with_entries(.value |= (map(.hooks |= map(select((.command // "") | test($p; "i"))))
+        | map(select((.hooks | length) > 0))))
+    | with_entries(select(.value | length > 0))
+    | if length > 0 then {hooks: .} else {} end' "$CLAUDE_SETTINGS" 2>/dev/null || echo '{}'
+}
+
+# Shared settings deep-merged with local ones, then live app hooks: objects
+# merge, arrays concatenate without duplicates, local scalars win.
+# __AGENTS_HOME__ becomes the shell-quoted repo path so hook commands survive
+# spaces in the path.
 render_claude_settings() {
-  local local_json='{}'
+  local local_json='{}' app_json
   [[ -f "$LOCAL_SETTINGS" ]] && local_json=$(cat "$LOCAL_SETTINGS")
-  jq -n -S --slurpfile s "$SHARED_SETTINGS" --argjson l "$local_json" --arg home "$REPO" '
+  app_json=$(live_app_hooks)
+  jq -n -S --slurpfile s "$SHARED_SETTINGS" --argjson l "$local_json" --argjson a "$app_json" --arg home "$REPO" '
     def dmerge(a; b):
       if (a|type) == "object" and (b|type) == "object" then
         reduce ((a + b) | keys_unsorted[]) as $k ({};
@@ -45,7 +60,7 @@ render_claude_settings() {
       elif (a|type) == "array" and (b|type) == "array" then
         reduce (a + b)[] as $x ([]; if any(.[]; . == $x) then . else . + [$x] end)
       else b end;
-    dmerge($s[0]; $l) | walk(if type == "string" then gsub("__AGENTS_HOME__"; ($home | @sh)) else . end)'
+    dmerge(dmerge($s[0]; $l); $a) | walk(if type == "string" then gsub("__AGENTS_HOME__"; ($home | @sh)) else . end)'
 }
 
 # Run a renderer and print its output only if it succeeded and produced a JSON
@@ -70,12 +85,6 @@ render_codex_agents_md() {
   cat "$REPO/AGENTS.md"
   printf '\n'
   cat "$LOCAL_AGENTS_MD"
-}
-
-strip_orca_codex_hooks() {
-  jq '.hooks |= (with_entries(.value |= (map(.hooks |= map(select((.command // "") | test("orca"; "i") | not)))
-        | map(select((.hooks | length) > 0))))
-      | with_entries(select(.value | length > 0)))' "$CODEX_HOOKS"
 }
 
 frontmatter_field() { # file field

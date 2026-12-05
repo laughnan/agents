@@ -6,3 +6,8 @@ local/*
 
 # Per-checkout agent working files (scripts/scratch-dir).
 scratch/
+
+# Orca installs its own skills on each laptop; never commit them here.
+orca-*/
+orchestration/
+.orca-skill-digests/
