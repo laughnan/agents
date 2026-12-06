@@ -349,8 +349,9 @@ expect_denied Write file_path "$TEST_HOME/.claude/settings.json"
 expect_denied Bash command 'printf test > "$HOME/.codex/AGENTS.md"'
 pass 'guard denies writes to owned aliases only; canonical, external and read-only access remain allowed'
 
+# GATE_CWD is the session's directory; it defaults to a clone of a work repo.
 post_gate() {
-  jq -n --arg c "$1" '{tool_input: {command: $c}}' \
+  jq -n --arg c "$1" --arg cwd "${GATE_CWD:-$WORK_REPO}" '{tool_input: {command: $c}, cwd: $cwd}' \
     | isolated "$BASH_BIN" "$FIXTURE/hooks/github-post-gate.sh"
 }
 expect_decision() {
@@ -360,6 +361,12 @@ expect_decision() {
 }
 
 fixture post-gate
+WORK_REPO="$ROOT/work-repo" PERSONAL_REPO="$ROOT/personal-repo" FORK_REPO="$ROOT/fork-repo" NO_REMOTE="$ROOT/no-remote"
+for d in "$WORK_REPO" "$PERSONAL_REPO" "$FORK_REPO" "$NO_REMOTE"; do isolated git init -q "$d"; done
+isolated git -C "$WORK_REPO" remote add origin git@github.com:ArcadeAI/example.git
+isolated git -C "$PERSONAL_REPO" remote add origin https://github.com/laughnan/agents
+isolated git -C "$FORK_REPO" remote add origin https://github.com/laughnan/example-fork
+isolated git -C "$FORK_REPO" remote add upstream https://github.com/arcadeai-labs/example
 printf 'New description\n' >"$ROOT/plain.md"
 printf 'Pairing.\n\nCo-authored-by: Sam <sam@example.com>\n' >"$ROOT/human-coauthor.md"
 printf 'Fix.\n\n%s\n' "— 👶 bébé, alex's agent · approved by alex" >"$ROOT/credit-persona.md"
@@ -390,12 +397,32 @@ post_gate "gh pr comment 18 --body-file $ROOT/plain.md" | grep -qi 'bébé' \
 # Edits without a body get no hook decision, so normal permissions prompt.
 expect_decision none "gh pr edit 18 --base dev"
 expect_decision none "gh workflow run deploy.yml"
-pass 'post gate denies agent credit, allows clean body-only description edits, and prompts for other posts'
+pass 'post gate denies agent credit, allows clean body-only description edits, and prompts for work posts'
+
+# Personal repos get no prompt; work repos, and repos the hook can't tell, still do.
+GATE_CWD=$PERSONAL_REPO expect_decision none "gh pr comment 18 --body-file $ROOT/plain.md"
+GATE_CWD=$PERSONAL_REPO expect_decision none "gh pr create --title t --body 'Fix.'"
+GATE_CWD=$PERSONAL_REPO expect_decision none "gh api repos/{owner}/{repo}/issues/1/comments -f body='Fixed.'"
+GATE_CWD=$PERSONAL_REPO expect_decision deny "gh pr comment 18 --body-file $ROOT/credit-session.md"
+GATE_CWD=$PERSONAL_REPO expect_decision ask "gh pr comment 18 -R ArcadeAI/example --body 'x'"
+GATE_CWD=$PERSONAL_REPO expect_decision ask "gh api repos/arcadeai-labs/x/issues/1/comments -f body='x'"
+GATE_CWD=$PERSONAL_REPO expect_decision ask "cd ../elsewhere && gh pr comment 18 --body 'x'"
+GATE_CWD=$NO_REMOTE expect_decision none "gh pr comment 18 -R laughnan/agents --body 'x'"
+GATE_CWD=$NO_REMOTE expect_decision ask "gh pr comment 18 --body 'x'"
+GATE_CWD=$ROOT/missing expect_decision ask "gh pr comment 18 --body 'x'"
+GATE_CWD=$FORK_REPO expect_decision ask "gh pr comment 18 --body 'x'"
+expect_decision ask "gh pr comment 18 -R laughnan/agents --body 'see repos/laughnan/x'"
+expect_decision ask "gh api repos/{owner}/{repo}/issues/1/comments -f body='Fixed.'"
+pass 'post gate prompts only for ArcadeAI and ArcadeAI-labs repos, or when it cannot tell the repo'
 
 # review-loop's reply-resolve posts through gh inside a script; gate it the same way.
 jq -n '[{thread: "T", comment: 1, body: "Fixed in abc123."}]' >"$ROOT/replies-ok.json"
 jq -n '[{thread: "T", comment: 1, body: "Fixed.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)"}]' >"$ROOT/replies-credit.json"
 jq -n '[]' >"$ROOT/replies-empty.json"
+GATE_CWD=$PERSONAL_REPO expect_decision none "~/agents/skills/review-loop/scripts/reply-resolve 19 $ROOT/replies-ok.json"
+GATE_CWD=$NO_REMOTE expect_decision none "~/agents/skills/review-loop/scripts/reply-resolve 19 $ROOT/replies-ok.json laughnan/agents"
+GATE_CWD=$NO_REMOTE expect_decision ask "~/agents/skills/review-loop/scripts/reply-resolve 19 $ROOT/replies-ok.json ArcadeAI/example"
+GATE_CWD=$PERSONAL_REPO expect_decision deny "~/agents/skills/review-loop/scripts/reply-resolve 19 $ROOT/replies-credit.json"
 expect_decision ask "~/agents/skills/review-loop/scripts/reply-resolve 19 $ROOT/replies-ok.json"
 expect_decision deny "~/agents/skills/review-loop/scripts/reply-resolve 19 $ROOT/replies-credit.json"
 expect_decision deny "~/agents/skills/review-loop/scripts/reply-resolve 19 $ROOT/replies-empty.json"
