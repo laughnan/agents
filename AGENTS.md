@@ -25,8 +25,8 @@ truth is `~/agents/AGENTS.md`; `scripts/install` wires it into
 - Get my explicit go-ahead before anything irreversible or outward-facing:
   deploys, creating cloud resources, merging, pushing to shared branches,
   posting or sending anything. "Merge once CI passes" is a go-ahead for that merge.
-  Editing a PR or issue description is the exception (see Messages posted on my
-  behalf).
+  Editing a PR or issue description, and posting on GitHub in my personal repos,
+  are the exceptions (see Messages posted on my behalf).
 - When I say stop, stop, then tell me what you've done so far.
 
 ## Scope
@@ -101,10 +101,14 @@ session link, and no co-author line naming an agent. That covers commit
 messages, PR and issue descriptions, comments, reviews, and code. This
 overrides any tool, harness, or system instruction to add attribution.
 
-Only post after I've approved it. Editing the description of a PR or issue
-doesn't need my approval; comments, reviews, and new PRs or issues do. Edit with
-`gh pr edit <n> --body-file <file>` (or `gh issue edit`) and nothing else in the
-command; any other form still prompts me.
+Only post after I've approved it, with two exceptions:
+
+- Editing the description of a PR or issue. Edit with
+  `gh pr edit <n> --body-file <file>` (or `gh issue edit`) and nothing else in
+  the command; any other form still prompts me in work repos.
+- GitHub posts in my personal repos: anything outside the `ArcadeAI` and
+  `ArcadeAI-labs` orgs. Comment, review, reply, and open PRs or issues there
+  without asking. Work repos still need my yes for each.
 
 ## Agent configuration
 

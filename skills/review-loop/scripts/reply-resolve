@@ -3,7 +3,8 @@
 #   [{"thread": "PRRT_…", "comment": 123, "body": "…"}, …]
 # Replies go out as the user: no body may credit an agent (the pattern is
 # CREDIT_RE in hooks/github-post-gate.sh). This posts without the gate hook's
-# prompt, so run it only after the user approved replying on this PR. Exits
+# prompt, so in ArcadeAI repos run it only after the user approved replying on
+# this PR. Exits
 # non-zero if any reply or resolve fails.
 #
 #   reply-resolve <pr-number> <replies.json> [owner/repo]
