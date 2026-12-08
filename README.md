@@ -87,6 +87,7 @@ Not sure which to use? `/which`.
 - [`ketchup`](skills/ketchup/SKILL.md): plain-words catch-up on this chat
 - [`teach`](skills/teach/SKILL.md): plain explanation built on `how` + `why`
 - [`bro`](skills/bro/SKILL.md): ELI5, restate the last message or a topic with no jargon
+- [`socratic-tutor`](skills/socratic-tutor/SKILL.md): quiz me to mastery on any topic, one question at a time, with a skill map
 - [`blast-radius`](skills/blast-radius/SKILL.md): what a change could break, proven by running code
 - [`statechart`](skills/statechart/SKILL.md): check a TLA+ model and draw it as a Mermaid statechart
 - [`in-your-own-words`](skills/in-your-own-words/SKILL.md): play back the goal and the problem, then wait

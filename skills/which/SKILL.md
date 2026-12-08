@@ -28,6 +28,7 @@ nothing fits, say so; don't stretch a skill to cover it.
 - `why`: why it was built this way; digs through git, tickets, docs, chat.
 - `teach`: walk me through it until I actually understand it; runs `how` and `why`, explains plainly.
 - `bro`: ELI5. Restate the last message with no jargon, or `/bro <topic>` to explain a topic from scratch.
+- `socratic-tutor`: learn a topic for real; quizzes you one question at a time to mastery, with a skill map and spaced review. `teach` explains; this makes you answer.
 - `blast-radius`: what a small-looking change could break elsewhere, proven by running code.
 - `statechart`: model a flow or protocol in TLA+, check its rules, and draw it as a Mermaid statechart with the shortest path to each bug.
 
@@ -79,6 +80,7 @@ provider's independent review. See [role handoffs](../../docs/agents.md#reviewer
 | "Is this small change safe?" | `blast-radius`, then `autoreview` for a second opinion |
 | Changing unfamiliar code | `how` → `why` → then build |
 | "I don't get it" | `teach` for depth, `bro` for ELI5 |
+| "I want to actually learn X" | `socratic-tutor` |
 | "Play back what you think I want" | `in-your-own-words` → `grill`, `diagnose`, or `tdd` |
 | End of day / switching laptops | `handoff`, then `pickup` in the next session |
 | Reviewer left lots of comments | `review-loop`, then `capture-learnings` |
