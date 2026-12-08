@@ -11,6 +11,7 @@ skill's `metadata.source`). On the next sync, review
 | [steipete/agent-scripts](https://github.com/steipete/agent-scripts) | `d210c0a77c8f9ae5e1d939b13238a75e87cdb69a` | 2026-10-30 |
 | [openclaw/agent-skills](https://github.com/openclaw/agent-skills) | `a2180a0224c2102ace57254ef0ce3f760d482d45` | 2026-11-01 |
 | [warpdotdev/common-skills](https://github.com/warpdotdev/common-skills) (`.agents/skills/merge-risk/`) | `8792394ff1b655e0af451b8fabb68ef0cfcbd208` | 2026-10-20 |
+| [janestreet/agent_skills](https://github.com/janestreet/agent_skills) (`socratic-tutor/`) | `45a7e47ad18b692e0df94df5619bc38b482f3d51` | 2026-11-30 |
 | [conorbronsdon/avoid-ai-writing](https://github.com/conorbronsdon/avoid-ai-writing) (`skills/avoid-ai-writing/`) | `cc1d34319b4cc599bf503b80d35d7442bcde8047` | 2026-11-15 |
 
 ## Not yet adopted
