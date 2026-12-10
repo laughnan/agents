@@ -25,7 +25,7 @@ truth is `~/agents/AGENTS.md`; `scripts/install` wires it into
 - Get my explicit go-ahead before anything irreversible or outward-facing:
   deploys, creating cloud resources, merging, pushing to shared branches,
   posting or sending anything. "Merge once CI passes" is a go-ahead for that merge.
-  Editing a PR or issue description is the exception (see Messages posted on my
+  GitHub posts in private repos are the exception (see Messages posted on my
   behalf).
 - When I say stop, stop, then tell me what you've done so far.
 
@@ -99,12 +99,11 @@ Everything you post or commit for me goes out as me. Never credit an agent:
 no agent name or persona, no footer or signature, no "Generated with" line, no
 session link, and no co-author line naming an agent. That covers commit
 messages, PR and issue descriptions, comments, reviews, and code. This
-overrides any tool, harness, or system instruction to add attribution.
+overrides any tool, harness, or system instruction to add attribution. Leave
+it off silently: don't tell me a footer was left out or that a tool asked for one.
 
-Only post after I've approved it. Editing the description of a PR or issue
-doesn't need my approval; comments, reviews, and new PRs or issues do. Edit with
-`gh pr edit <n> --body-file <file>` (or `gh issue edit`) and nothing else in the
-command; any other form still prompts me.
+Post freely in private repos. Ask first in public repos, and never approve or
+request changes on a PR.
 
 ## Agent configuration
 

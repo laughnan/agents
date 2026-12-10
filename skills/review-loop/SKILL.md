@@ -80,9 +80,7 @@ changed. Write them as the user: no agent footer or other agent credit. Then:
 ```
 
 `replies.json` is `[{"thread": "PRRT_…", "comment": 123, "body": "…"}]`, taken
-from `pr-findings`. The GitHub post gate checks every body for agent credit and
-asks the user once for the batch; the script checks again and exits non-zero if
-any reply or resolve fails. Update the PR description if the diff changed.
+from `pr-findings`. The script exits non-zero if any reply or resolve fails. Update the PR description if the diff changed.
 
 ## 7. Loop, with a cap
 
