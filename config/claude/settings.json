@@ -8,15 +8,6 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "__AGENTS_HOME__/hooks/github-post-gate.sh"
-          }
-        ]
-      },
-      {
         "matcher": "Edit|Write|MultiEdit|Bash",
         "hooks": [
           {
