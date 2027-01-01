@@ -5,6 +5,9 @@
     "sessionUrl": false
   },
   "theme": "auto",
+  "permissions": {
+    "defaultMode": "auto"
+  },
   "hooks": {
     "PreToolUse": [
       {
